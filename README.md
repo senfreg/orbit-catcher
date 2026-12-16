@@ -8,6 +8,16 @@ you, so anyone can play and post a real on-chain score in one click.
 
 Built for **Stellar Hacks: Full Orbit** (DoraHacks).
 
+## Who it's for
+
+- **Casual players** who want a fair, verifiable leaderboard without
+  installing a wallet first — play in the browser, submit in one click.
+- **Indie HTML5 game developers** who want on-chain scores, identity and
+  an audit trail without running a trusted backend: ship static files,
+  point `game/config.js` at the contract, done.
+- **Community / arcade operators** running tournaments or seasonal
+  competitions whose results anyone can audit on-chain.
+
 ## Play
 
 Open `game/index.html` in a desktop browser (or serve the folder):
@@ -21,6 +31,27 @@ cd game && python3 -m http.server 8080   # then visit http://localhost:8080
   points and 1 hull (you have 3). Consecutive catches raise your combo
   multiplier up to ×5. Speed and asteroid density ramp up over 60 seconds.
 - At game over, enter a name and hit **Submit score on-chain**.
+
+### One-command demo of the core feature
+
+Play one 60-second round, enter a pilot name at game over, and hit
+**Submit score on-chain**. Expected result: the leaderboard panel reads
+live from the Soroban contract, and after submitting you get a
+"Score recorded on Stellar testnet" confirmation with a link to the
+transaction on the explorer. No wallet needed — a built-in testnet demo
+account signs if Freighter isn't connected.
+
+Prefer the CLI? Read the on-chain leaderboard directly:
+
+```bash
+stellar contract invoke \
+  --id CATANTZZNUXFLR73ME3WNTIYZHGXXAUPQUKKJGLH4C7L2MJYEPWS4534 \
+  --network testnet --source-account <your-testnet-identity> \
+  -- get_leaderboard
+```
+
+A ~70-second demo video (real recorded gameplay, settlement/submit
+panel, on-chain evidence) is attached to the DoraHacks submission.
 
 ## How scores go on-chain
 
@@ -71,6 +102,26 @@ stellar contract build     # → wasm
 stellar contract deploy --wasm target/wasm32v1-none/release/orbit_score.wasm \
   --source <your-testnet-identity> --network testnet
 ```
+
+## Honest limitations / what's mocked
+
+- **Testnet only.** The contract lives on Stellar testnet; testnet XLM
+  has no real value. There is no mainnet deployment yet.
+- **Demo account signs for wallet-less players.** The built-in demo
+  account in `game/config.js` is a throwaway testnet account (its secret
+  key is in the repo, clearly marked testnet-only — never send it real
+  funds). Scores submitted through it are real on-chain records, but
+  attributed to the demo account, not to you. Connect Freighter to
+  submit under your own address.
+- **Simulated fallback.** If the Soroban RPC endpoint is unreachable,
+  the UI saves the submission locally and labels it "Simulated
+  submission" — it never claims an on-chain record that doesn't exist.
+- **Client-reported scores.** The score is computed in the browser;
+  there is no anti-cheat or replay verification yet. The contract makes
+  the board tamper-evident after submission, not proof that every score
+  was earned fairly.
+- **Not built yet:** mainnet deployment, seasonal boards, tournament
+  prizes, cross-game reputation.
 
 ## Why Stellar
 
